@@ -21,7 +21,7 @@ jobs:
       - name: Package DriveLens
         run: |
           mkdir -p dist/DriveLens
-          cp DriveLens.cmd DriveLens.ps1 template.html README.md LICENSE dist/DriveLens/
+          cp DriveLens.cmd DriveLens.ps1 template.html rules.json README.md LICENSE dist/DriveLens/
           cd dist && zip -r "DriveLens-${GITHUB_REF_NAME}.zip" DriveLens
 
       - name: Publish the release
@@ -30,5 +30,29 @@ jobs:
           files: dist/DriveLens-${{ github.ref_name }}.zip
           generate_release_notes: true
           body: |
-            **Download `DriveLens-${{ github.ref_name }}.zip` below**, extract it, and double-click `DriveLens.cmd`.
+            **Download `DriveLens.exe` below** and double-click it to pick a drive and scan it. Windows SmartScreen may warn because the app isn't code-signed: click **More info**, then **Run anyway**.
+            Prefer the script? Download `DriveLens-${{ github.ref_name }}.zip`, extract it, and double-click `DriveLens.cmd`.
             See the [changelog](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for what's new.
+
+  desktop:
+    name: Build and publish the desktop app
+    needs: release   # add to the release the first job created, rather than racing it
+    runs-on: windows-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Build DriveLens.exe
+        working-directory: desktop
+        run: |
+          cargo test --locked
+          cargo build --release --locked
+          Copy-Item target\release\drivelens.exe ..\DriveLens.exe
+
+      - name: Publish the app on the same release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        with:
+          files: DriveLens.exe
+

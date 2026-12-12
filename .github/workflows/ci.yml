@@ -27,6 +27,12 @@ jobs:
           $issues | Format-Table -AutoSize
           if ($issues) { throw "PSScriptAnalyzer found $($issues.Count) error(s)." }
 
+      - name: Self-test the delete engine and its safety rules
+        shell: powershell
+        run: |
+          .\DriveLens.ps1 -SelfTest
+          if ($LASTEXITCODE -ne 0) { throw 'The self-test failed.' }
+
       - name: Scan a drive and build the report
         shell: powershell
         run: |
@@ -42,3 +48,38 @@ jobs:
           $script = [regex]::Matches($html, '(?s)<script>(.*?)</script>') | Select-Object -Last 1
           Set-Content -Path "$env:RUNNER_TEMP\dashboard.js" -Value $script.Groups[1].Value -Encoding UTF8
           node --check "$env:RUNNER_TEMP\dashboard.js"
+
+  desktop:
+    name: Build and test the desktop app
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test
+
+      - name: Check the app reports the same as DriveLens.ps1
+        shell: powershell
+        run: |
+          cargo build
+          .\target\debug\drivelens.exe --scan D: --out "$env:RUNNER_TEMP\desktop.json"
+          if ($LASTEXITCODE -ne 0) { throw 'The desktop scan failed.' }
+          cd ..
+          .\DriveLens.ps1 -Drive D -NoServer -NoOpen
+          $html = Get-Content .\DriveLens-Report.html -Raw
+          $json = [regex]::Match($html, '(?s)const D = (\{.*?\});\r?\nconst S').Groups[1].Value
+          [IO.File]::WriteAllText("$env:RUNNER_TEMP\ps.json", $json)
+          node desktop\parity.js "$env:RUNNER_TEMP\desktop.json" "$env:RUNNER_TEMP\ps.json"
+          if ($LASTEXITCODE -ne 0) { throw 'The desktop app and DriveLens.ps1 disagree.' }

@@ -1,0 +1,400 @@
+[
+  {
+    "id": "recycle",
+    "label": "Recycle Bin",
+    "verdict": "Review",
+    "act": "bin",
+    "why": "Files you deleted earlier. Check nothing important is in there before emptying it.",
+    "paths": ["{drive}\\$Recycle.Bin"]
+  },
+  {
+    "id": "temp",
+    "label": "Your temp files",
+    "verdict": "Safe",
+    "act": "cleanold",
+    "why": "Temporary files. Files in use, and anything changed in the last day, are left alone.",
+    "paths": ["{local}\\Temp"]
+  },
+  {
+    "id": "wintemp",
+    "label": "Windows temp files",
+    "verdict": "Safe",
+    "act": "cleanold",
+    "why": "System temporary files. Only fully measured and cleared when run as administrator.",
+    "paths": ["{windows}\\Temp"]
+  },
+  {
+    "id": "delivery",
+    "label": "Delivery Optimization cache",
+    "verdict": "Safe",
+    "act": "none",
+    "why": "Cached Windows update files. Clear them with Disk Cleanup, which stops the service safely. Only measured when run as administrator.",
+    "paths": ["{windows}\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache"]
+  },
+  {
+    "id": "thumbs",
+    "label": "Thumbnail and icon caches",
+    "verdict": "Safe",
+    "act": "none",
+    "why": "Windows rebuilds them when needed. File Explorer keeps them open, so clear them with Disk Cleanup.",
+    "paths": ["{local}\\Microsoft\\Windows\\Explorer"]
+  },
+  {
+    "id": "crash",
+    "label": "Crash dumps and error reports",
+    "verdict": "Safe",
+    "act": "clean",
+    "why": "Copies of memory and reports from crashed apps. Only useful when investigating a crash.",
+    "paths": ["{local}\\CrashDumps","{local}\\Microsoft\\Windows\\WER\\ReportArchive","{local}\\Microsoft\\Windows\\WER\\ReportQueue","{drive}\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive","{drive}\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue","{windows}\\Minidump"]
+  },
+  {
+    "id": "shader",
+    "label": "Graphics shader caches",
+    "verdict": "Safe",
+    "act": "clean",
+    "why": "Windows and your graphics driver rebuild them. Games may stutter briefly the first time.",
+    "paths": ["{local}\\D3DSCache","{local}\\NVIDIA\\DXCache","{local}\\NVIDIA\\GLCache","{local}\\AMD\\DxCache","{local}\\AMD\\DxcCache","{local}\\AMD\\GLCache","{local}\\Intel\\ShaderCache"]
+  },
+  {
+    "id": "browser",
+    "label": "Browser caches",
+    "verdict": "Safe",
+    "act": "clean",
+    "why": "Cached images and code. Close the browser first. Sites may load slower at first.",
+    "paths": ["{browserCaches}"]
+  },
+  {
+    "id": "npm",
+    "label": "npm cache",
+    "verdict": "Safe",
+    "act": "clean",
+    "why": "Packages npm and npx can download again. Next installs may be slower.",
+    "paths": ["{local}\\npm-cache\\_cacache","{local}\\npm-cache\\_npx"]
+  },
+  {
+    "id": "pip",
+    "label": "pip cache",
+    "verdict": "Safe",
+    "act": "clean",
+    "why": "Python packages pip can download again.",
+    "paths": ["{local}\\pip\\cache"]
+  },
+  {
+    "id": "uv",
+    "label": "uv cache",
+    "verdict": "Safe",
+    "act": "clean",
+    "why": "Python packages uv can download again.",
+    "paths": ["{local}\\uv\\cache"]
+  },
+  {
+    "id": "yarn",
+    "label": "Yarn cache",
+    "verdict": "Safe",
+    "act": "clean",
+    "why": "Packages Yarn can download again.",
+    "paths": ["{local}\\Yarn\\Cache"]
+  },
+  {
+    "id": "pnpmcache",
+    "label": "pnpm metadata cache",
+    "verdict": "Safe",
+    "act": "clean",
+    "why": "Package information pnpm downloads again. This is not the pnpm store.",
+    "paths": ["{local}\\pnpm-cache"]
+  },
+  {
+    "id": "gobuild",
+    "label": "Go build cache",
+    "verdict": "Safe",
+    "act": "clean",
+    "why": "Go rebuilds it. The same as go clean -cache.",
+    "paths": ["{local}\\go-build"]
+  },
+  {
+    "id": "devtool",
+    "label": "Developer tool caches",
+    "verdict": "Safe",
+    "act": "clean",
+    "why": "Editor and build tool caches that are rebuilt when needed. Close VS Code first.",
+    "paths": ["{local}\\Microsoft\\vscode-cpptools\\ipch","{local}\\.dartServer","{local}\\node-gyp\\Cache","{local}\\electron\\Cache","{local}\\ms-playwright-go","{roaming}\\Code\\Cache","{roaming}\\Code\\CachedData","{roaming}\\Code\\Code Cache","{roaming}\\Code\\logs","{roaming}\\Cursor\\Cache","{roaming}\\Cursor\\CachedData"]
+  },
+  {
+    "id": "vsix",
+    "label": "VS Code saved extension installers",
+    "verdict": "Safe",
+    "act": "clean",
+    "why": "Copies of extension downloads, not your installed extensions.",
+    "paths": ["{roaming}\\Code\\CachedExtensionVSIXs"]
+  },
+  {
+    "id": "appcache",
+    "label": "App caches",
+    "verdict": "Safe",
+    "act": "clean",
+    "why": "Caches for chat and music apps. Close the app first; it downloads what it needs again.",
+    "paths": ["{local}\\Steam\\htmlcache","{roaming}\\discord\\Cache","{roaming}\\discord\\Code Cache","{roaming}\\Slack\\Cache","{roaming}\\Slack\\Code Cache","{local}\\Spotify\\Data"]
+  },
+  {
+    "id": "build",
+    "label": "Framework build caches",
+    "verdict": "Safe",
+    "act": "remove",
+    "mode": "delete",
+    "why": "Build output such as .next. The next build recreates it. Stop dev servers first.",
+    "names": [".next",".nuxt",".svelte-kit",".angular",".turbo",".parcel-cache"]
+  },
+  {
+    "id": "target",
+    "label": "Rust and Maven build output",
+    "verdict": "Safe",
+    "act": "remove",
+    "mode": "delete",
+    "why": "The target folder of a Rust or Maven project. cargo build or mvn package recreates it, but the next build takes longer.",
+    "names": ["target"],
+    "markers": {"target":["Cargo.toml","pom.xml"]}
+  },
+  {
+    "id": "wudownload",
+    "label": "Windows Update downloads",
+    "verdict": "Review",
+    "act": "none",
+    "why": "Windows downloads these again if needed. Use the cleanup step, which stops the update service first. Never clear them during an update.",
+    "paths": ["{windows}\\SoftwareDistribution\\Download"]
+  },
+  {
+    "id": "downloads",
+    "label": "Downloads folder",
+    "verdict": "Review",
+    "act": "none",
+    "why": "Your downloads. Open it and delete old installers and files you no longer need.",
+    "paths": ["{user}\\Downloads"]
+  },
+  {
+    "id": "windowsold",
+    "label": "Previous Windows installation",
+    "verdict": "Review",
+    "act": "none",
+    "why": "Lets you go back to your earlier Windows version. Remove it with Disk Cleanup, not by hand.",
+    "paths": ["{drive}\\Windows.old"]
+  },
+  {
+    "id": "upgrade",
+    "label": "Windows upgrade leftovers",
+    "verdict": "Review",
+    "act": "none",
+    "why": "Files from a Windows upgrade. Remove them with Disk Cleanup (Temporary Windows installation files).",
+    "paths": ["{drive}\\$Windows.~BT","{drive}\\$Windows.~WS"]
+  },
+  {
+    "id": "winre",
+    "label": "Windows recovery update files",
+    "verdict": "Review",
+    "act": "none",
+    "why": "Could be tied to a pending update, so don't delete them by hand.",
+    "paths": ["{drive}\\$WinREAgent"]
+  },
+  {
+    "id": "drivers",
+    "label": "Driver installer leftovers",
+    "verdict": "Review",
+    "act": "remove",
+    "why": "Files left after installing graphics or chipset drivers. Usually safe to delete once the driver works.",
+    "paths": ["{drive}\\NVIDIA","{drive}\\AMD","{drive}\\Intel","{drive}\\ProgramData\\NVIDIA Corporation\\Downloader"]
+  },
+  {
+    "id": "sitestore",
+    "label": "Browser site storage",
+    "verdict": "Review",
+    "act": "none",
+    "why": "Offline data saved by websites. Clear it from the browser settings, because deleting it can sign you out or remove site data.",
+    "paths": ["{browserSites}"]
+  },
+  {
+    "id": "vsstorage",
+    "label": "VS Code WebStorage",
+    "verdict": "Review",
+    "act": "none",
+    "why": "Extensions may store data here, so clear it from inside VS Code.",
+    "paths": ["{roaming}\\Code\\WebStorage"]
+  },
+  {
+    "id": "modules",
+    "label": "node_modules folders",
+    "verdict": "Review",
+    "act": "remove",
+    "mode": "delete",
+    "why": "Project dependencies. Safe to remove from projects you no longer work on, then reinstall if needed.",
+    "names": ["node_modules"]
+  },
+  {
+    "id": "venv",
+    "label": "Python environments",
+    "verdict": "Review",
+    "act": "remove",
+    "mode": "delete",
+    "why": "Project environments. You can recreate them, but check how each project was set up first.",
+    "names": [".venv","venv"]
+  },
+  {
+    "id": "terraform",
+    "label": "Terraform folders",
+    "verdict": "Review",
+    "act": "remove",
+    "mode": "delete",
+    "why": "terraform init restores providers, but only clear these for projects you are not using.",
+    "names": [".terraform"]
+  },
+  {
+    "id": "gradle",
+    "label": "Gradle caches",
+    "verdict": "Review",
+    "act": "remove",
+    "mode": "delete",
+    "why": "Gradle downloads these again, so builds will be slower next time. Stop Gradle and Android Studio first.",
+    "paths": ["{user}\\.gradle\\caches"]
+  },
+  {
+    "id": "pnpm",
+    "label": "pnpm store",
+    "verdict": "Review",
+    "act": "none",
+    "why": "Projects link to it. Run pnpm store prune instead of deleting it.",
+    "paths": ["{local}\\pnpm\\store"]
+  },
+  {
+    "id": "nuget",
+    "label": "NuGet packages",
+    "verdict": "Review",
+    "act": "remove",
+    "mode": "delete",
+    "why": ".NET packages that can be restored, but builds will be slower next time.",
+    "paths": ["{user}\\.nuget\\packages"]
+  },
+  {
+    "id": "cargo",
+    "label": "Cargo registry",
+    "verdict": "Review",
+    "act": "remove",
+    "mode": "delete",
+    "why": "Rust packages that can be downloaded again.",
+    "paths": ["{user}\\.cargo\\registry"]
+  },
+  {
+    "id": "maven",
+    "label": "Maven repository",
+    "verdict": "Review",
+    "act": "remove",
+    "mode": "delete",
+    "why": "Java packages Maven downloads again, so builds will be slower next time.",
+    "paths": ["{user}\\.m2\\repository"]
+  },
+  {
+    "id": "gomod",
+    "label": "Go module cache",
+    "verdict": "Review",
+    "act": "remove",
+    "mode": "delete",
+    "why": "Go modules that can be downloaded again. The same as go clean -modcache.",
+    "paths": ["{user}\\go\\pkg\\mod"]
+  },
+  {
+    "id": "pub",
+    "label": "Dart Pub cache",
+    "verdict": "Review",
+    "act": "remove",
+    "mode": "delete",
+    "why": "Flutter and Dart packages that can be downloaded again.",
+    "paths": ["{local}\\Pub\\Cache"]
+  },
+  {
+    "id": "bun",
+    "label": "Bun cache",
+    "verdict": "Review",
+    "act": "remove",
+    "mode": "delete",
+    "why": "Packages Bun can download again.",
+    "paths": ["{user}\\.bun\\install\\cache"]
+  },
+  {
+    "id": "browsers",
+    "label": "Test browsers",
+    "verdict": "Review",
+    "act": "remove",
+    "mode": "delete",
+    "why": "Browsers downloaded by Playwright, Puppeteer or Cypress. Your tests download them again.",
+    "paths": ["{local}\\ms-playwright","{user}\\.cache\\puppeteer","{local}\\Cypress\\Cache"]
+  },
+  {
+    "id": "hf",
+    "label": "AI models",
+    "verdict": "Review",
+    "act": "remove",
+    "why": "AI models you can download again, but projects may rely on them.",
+    "paths": ["{user}\\.cache\\huggingface","{user}\\.cache\\torch"]
+  },
+  {
+    "id": "ollama",
+    "label": "Ollama models",
+    "verdict": "Review",
+    "act": "none",
+    "why": "AI models. Run ollama list, then ollama rm for the ones you do not use.",
+    "paths": ["{user}\\.ollama\\models"]
+  },
+  {
+    "id": "docker",
+    "label": "Docker data",
+    "verdict": "Review",
+    "act": "none",
+    "why": "Images and containers. Clean up with docker system prune, not by deleting files.",
+    "paths": ["{local}\\Docker"]
+  },
+  {
+    "id": "avd",
+    "label": "Android emulators",
+    "verdict": "Review",
+    "act": "none",
+    "why": "Emulator images. Remove unused ones from Android Studio Device Manager.",
+    "paths": ["{user}\\.android\\avd"]
+  },
+  {
+    "id": "gupdate",
+    "label": "GoogleUpdater cache",
+    "verdict": "Review",
+    "act": "none",
+    "why": "Update cache that comes back, so there's little to gain.",
+    "paths": ["{drive}\\Program Files (x86)\\Google\\GoogleUpdater\\crx_cache"]
+  },
+  {
+    "id": "prefetch",
+    "label": "Prefetch",
+    "verdict": "Keep",
+    "act": "none",
+    "why": "Helps apps start faster. Deleting it gains almost nothing. Only measured when run as administrator.",
+    "paths": ["{windows}\\Prefetch"]
+  },
+  {
+    "id": "winsxs",
+    "label": "WinSxS",
+    "verdict": "Keep",
+    "act": "none",
+    "why": "Windows components. Never delete by hand: use the component cleanup step. Its real size is usually smaller than shown.",
+    "paths": ["{windows}\\WinSxS"]
+  },
+  {
+    "id": "installer",
+    "label": "Windows Installer cache",
+    "verdict": "Keep",
+    "act": "none",
+    "why": "Windows needs these to update, repair and uninstall programs. Never delete by hand.",
+    "paths": ["{windows}\\Installer"]
+  },
+  {
+    "id": "pkgcache",
+    "label": "Package Cache",
+    "verdict": "Keep",
+    "act": "none",
+    "why": "Windows and Visual Studio use it to repair, update or uninstall software.",
+    "paths": ["{drive}\\ProgramData\\Package Cache"]
+  }
+]

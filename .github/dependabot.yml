@@ -1,4 +1,4 @@
-# Opens a pull request when a pinned action has a new release.
+# Opens a pull request when a pinned action or a desktop app crate has a new release.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -7,4 +7,12 @@ updates:
       interval: monthly
     groups:
       actions:
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directory: /desktop
+    schedule:
+      interval: monthly
+    groups:
+      crates:
         patterns: ["*"]

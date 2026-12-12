@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DriveLens</title>
+<link rel="icon" href="data:,">
 <style>
 /* Layout: summary on top, map on the left, a details panel on the right. */
 :root {
@@ -179,6 +180,35 @@ tr.locs td { background: color-mix(in srgb, var(--code) 55%, transparent); paddi
 select { font: inherit; font-size: 13px; padding: 5px 8px; background: var(--raised); color: var(--fg); border: 1px solid var(--line); border-radius: 7px; }
 .help ol, .help ul { margin: 8px 0 18px; padding-left: 22px; max-width: 80ch; display: grid; gap: 5px; }
 .keys { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 8px 0 18px; font-size: 13.5px; }
+.btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+.btn.danger:hover:not(:disabled) { filter: brightness(1.08); }
+.btn.quiet-danger { color: var(--bad); }
+.btn.quiet-danger:hover:not(:disabled) { border-color: var(--bad); }
+.menu button.danger, .menu button.danger svg { color: var(--bad); }
+.tl.gone rect { fill: var(--code) !important; stroke: var(--line); stroke-dasharray: 4 3; }
+.tl.gone text { fill: var(--faint) !important; }
+.done-note { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--good) 14%, transparent); font-size: 13px; }
+.warn-note { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--warn) 16%, transparent); font-size: 13px; }
+.dialog { width: min(560px, calc(100vw - 32px)) !important; max-height: calc(100vh - 48px); overflow: auto; }
+.dialog .lead { margin: 8px 0 0; color: var(--muted); }
+.dlist { margin: 12px 0 0; display: grid; gap: 2px; max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+.ditem { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: start; padding: 6px 8px; border-radius: 6px; font-size: 13px; }
+.ditem:hover { background: var(--code); }
+.ditem input { margin: 3px 0 0; }
+.ditem .p { grid-column: 2 / -1; font: 11.5px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.ditem .n { color: var(--muted); }
+.choices { display: grid; gap: 8px; margin: 14px 0 0; }
+.choice { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.choice input { margin: 3px 0 0; }
+.choice small { grid-column: 2; color: var(--muted); font-size: 12.5px; }
+.confirm { display: grid; gap: 6px; margin: 14px 0 0; font-size: 13px; }
+.confirm input[type="text"] { font: 13px var(--mono); padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--raised); color: var(--fg); }
+.check { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0 0; font-size: 13.5px; }
+.check input { margin: 3px 0 0; }
+.dialog .actions { justify-content: flex-end; margin-top: 18px; }
+.total { margin: 10px 0 0; font-size: 13.5px; }
+.errs { margin: 10px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); max-height: 160px; overflow: auto; }
 kbd { font: 12px var(--mono); padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--raised); }
 </style>
 </head>
@@ -190,6 +220,8 @@ kbd { font: 12px var(--mono); padding: 1px 6px; border: 1px solid var(--line); b
   <symbol id="i-zoom" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 12h9V4"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m-6 6 6-6 6 6"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/></symbol>
+  <symbol id="i-drive" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M7 14h4m5 0h.01"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/></symbol>
 </svg>
 
@@ -201,6 +233,7 @@ kbd { font: 12px var(--mono); padding: 1px 6px; border: 1px solid var(--line); b
     </div>
     <div class="head-actions">
       <span class="stamp">Scanned <span id="when"></span></span>
+      <button type="button" class="btn" id="drives" hidden><svg><use href="#i-drive"/></svg>Drives</button>
       <button type="button" class="btn" id="rescan" hidden><svg><use href="#i-refresh"/></svg>Rescan</button>
     </div>
   </header>
@@ -253,11 +286,13 @@ kbd { font: 12px var(--mono); padding: 1px 6px; border: 1px solid var(--line); b
 
   <section class="card" data-tab="guide">
     <h2>Cleanup steps</h2>
-    <p class="note">This tool never deletes anything. You run each step yourself, and deleting can't be undone. Skip anything you're unsure about.</p>
+    <p class="note" id="guideNote">Clear safe items here with one click, or follow each step yourself. Permanent deletes can't be undone, so skip anything you're unsure about.</p>
+    <div class="actions" id="bulkBox" hidden></div>
     <div class="steps">
       <article class="step" data-ids="recycle">
         <div class="step-top"><h3>Empty the Recycle Bin</h3><span class="badge"></span></div>
-        <p>Check nothing important is in it. Then right-click its icon and choose <b>Empty Recycle Bin</b>.</p>
+        <p>Check nothing important is in it. Then click <b>Empty Recycle Bin</b>, or right-click its icon on the desktop and choose <b>Empty Recycle Bin</b>.</p>
+        <div class="actions" id="binBox" hidden></div>
       </article>
       <article class="step" data-ids="temp,wintemp,delivery,thumbs" data-system="1" data-always="1">
         <div class="step-top"><h3>Run Disk Cleanup</h3><span class="badge"></span></div>
@@ -310,6 +345,17 @@ kbd { font: 12px var(--mono); padding: 1px 6px; border: 1px solid var(--line); b
 Remove-Item "$env:windir\SoftwareDistribution\Download\*" -Recurse -Force -ErrorAction SilentlyContinue
 Start-Service wuauserv, bits</pre><button type="button" class="btn sm copy"><svg><use href="#i-copy"/></svg>Copy</button></div>
       </article>
+      <article class="step" data-ids="shadow" data-system="1" data-always="1">
+        <div class="step-top"><h3>Shrink what Windows keeps for itself (administrator)</h3><span class="badge"></span></div>
+        <p>Disk Cleanup misses some of the biggest space users. Each of these is safe, but they need PowerShell <b>as administrator</b>.</p>
+        <ul>
+          <li><b>Old Windows components (WinSxS):</b> the first command shows how much can be reclaimed, the second removes superseded components. It can take 10 to 30 minutes.</li>
+          <li><b>Restore points:</b> they can use 5 to 15% of the drive, and no folder scan can see them. <span id="shadowNote">The third command shows how much they use.</span> To use less, press <kbd>Win</kbd> + <kbd>R</kbd>, run <code>SystemPropertiesProtection</code>, choose this drive, click <b>Configure</b> and lower <b>Max Usage</b>. This removes older restore points.</li>
+        </ul>
+        <div class="cmd"><pre>Dism.exe /Online /Cleanup-Image /AnalyzeComponentStore
+Dism.exe /Online /Cleanup-Image /StartComponentCleanup
+vssadmin list shadowstorage</pre><button type="button" class="btn sm copy"><svg><use href="#i-copy"/></svg>Copy</button></div>
+      </article>
       <article class="step" data-always="1">
         <div class="step-top"><h3>Scan again</h3></div>
         <p id="scanAgain">Close this page and double-click <b>DriveLens</b> to see how much space you recovered.</p>
@@ -319,7 +365,7 @@ Start-Service wuauserv, bits</pre><button type="button" class="btn sm copy"><svg
         <ul>
           <li><b>Windows folders:</b> anything else in <code>Windows</code>, including <code>Prefetch</code> and <code>WinSxS</code>. Clearing Prefetch gains almost nothing and can slow app launches.</li>
           <li><b>System files:</b> <code>pagefile.sys</code> and <code>hiberfil.sys</code>. Use <code>powercfg /h off</code> as administrator to remove the hibernation file; this also turns off Hibernate and Fast Startup.</li>
-          <li><b>Installer caches:</b> <code>ProgramData\Package Cache</code>, which Windows and Visual Studio use to repair and uninstall software.</li>
+          <li><b>Installer caches:</b> <code>Windows\Installer</code> and <code>ProgramData\Package Cache</code>, which Windows and Visual Studio use to repair and uninstall software.</li>
         </ul>
       </article>
     </div>
@@ -329,7 +375,7 @@ Start-Service wuauserv, bits</pre><button type="button" class="btn sm copy"><svg
     <div class="top">
       <div>
         <h2>Everything flagged</h2>
-        <p class="note">Expand a row to see where it is and open it in File Explorer.</p>
+        <p class="note">Expand a row to see where it is, open it in File Explorer, or delete it.</p>
       </div>
       <select id="f" aria-label="Filter by decision">
         <option value="">All</option>
@@ -350,19 +396,27 @@ Start-Service wuauserv, bits</pre><button type="button" class="btn sm copy"><svg
     <ol>
       <li>Double-click <b>DriveLens</b>. For fuller results, right-click it and choose <b>Run as administrator</b>.</li>
       <li>On <b>Overview</b>, click a box to see its details, and double-click a folder to look inside it.</li>
-      <li>Right-click any box to open it in File Explorer, where you can delete what you don't need.</li>
-      <li>On <b>Clean up</b>, follow the steps you want, then click <b>Rescan</b>.</li>
+      <li>Right-click any box to open it in File Explorer, or to delete it. DriveLens asks you to confirm first, and moves folders to the Recycle Bin unless you choose otherwise.</li>
+      <li>On <b>Clean up</b>, clear the safe items or follow the steps you want, then click <b>Rescan</b>.</li>
     </ol>
     <h2>Shortcuts</h2>
     <div class="keys">
       <span><kbd>Click</kbd></span><span>Select a box and show its details</span>
       <span><kbd>Double-click</kbd> or <kbd>Enter</kbd></span><span>Open a folder in the map</span>
-      <span><kbd>Right-click</kbd> or <kbd>Shift</kbd> + <kbd>F10</kbd></span><span>More actions, including File Explorer</span>
+      <span><kbd>Right-click</kbd> or <kbd>Shift</kbd> + <kbd>F10</kbd></span><span>More actions, including File Explorer and Delete</span>
+      <span><kbd>Delete</kbd></span><span>Delete the selected box, after you confirm</span>
       <span><kbd>Backspace</kbd></span><span>Go up one folder</span>
       <span><kbd>Esc</kbd></span><span>Close a menu</span>
     </div>
+    <h2>What DriveLens will and won't delete</h2>
+    <ul class="m">
+      <li><b>Safe caches</b> are cleared: the files inside are deleted and the folder stays. Files in use are skipped, and temp folders keep anything changed in the last day.</li>
+      <li><b>Other folders</b> go to the Recycle Bin by default, so you can restore them. Space is only freed when you empty the Recycle Bin. If the bin is too small, DriveLens stops and says so instead of letting Windows erase older items.</li>
+      <li><b>Never:</b> Windows, Program Files, ProgramData, AppData itself, your Documents, Desktop, Downloads and other personal folders, other people's profiles, <code>.git</code> folders, system files and the DriveLens folder. Junctions and links are never followed.</li>
+      <li>Every deletion is written to <code id="logPath">DriveLens-Deletions.log</code>.</li>
+    </ul>
     <h2>Use it on another drive</h2>
-    <p class="m">Copy the whole <code>DriveLens</code> folder to that drive and run it from there. It always scans the drive it's on.</p>
+    <p class="m" id="otherDrive">Copy the whole <code>DriveLens</code> folder to that drive and run it from there. It always scans the drive it's on.</p>
     <h2>About this scan</h2>
     <ul class="m">
       <li id="coverage"></li>
@@ -383,7 +437,16 @@ Start-Service wuauserv, bits</pre><button type="button" class="btn sm copy"><svg
     <h2 id="ovTitle">Scanning</h2>
     <div class="progress"><div></div></div>
     <p class="note" id="ovText">Starting…</p>
+    <ul class="errs" id="ovErrs" hidden></ul>
     <div class="actions" id="ovActions" hidden><button type="button" class="btn" id="ovClose">Close</button></div>
+    <div class="actions" id="ovStopBox" hidden><button type="button" class="btn" id="ovStop">Stop</button></div>
+  </div>
+</div>
+<div class="overlay" id="delOverlay" hidden>
+  <div class="card dialog" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <h2 id="delTitle"></h2>
+    <div id="delBody"></div>
+    <div class="actions"><button type="button" class="btn" id="delCancel">Cancel</button><button type="button" class="btn danger" id="delGo"></button></div>
   </div>
 </div>
 
@@ -433,9 +496,11 @@ function setAlive(on) {
   alive = on;
   $('rescan').hidden = !S;
   $('rescan').disabled = !on;
+  $('drives').hidden = !(S && S.desktop);
   $('offline').hidden = on || !S;
-  if (!on && S) $('offlineText').textContent = 'DriveLens has closed, so File Explorer and Rescan are off. Run it again to turn them back on.';
+  if (!on && S) $('offlineText').textContent = 'DriveLens has closed, so File Explorer, Delete and Rescan are off. Run it again to turn them back on.';
   renderDetails();
+  if (typeof drawCleanupButtons === 'function') { drawRows(); drawCleanupButtons(); }
 }
 
 /* ---------- Summary ---------- */
@@ -455,8 +520,12 @@ $('takeaway').textContent = safe >= 0.1
   : `${fmt(D.freeGb)} GB of ${fmt(D.totalGb)} GB is free. There's nothing significant left that's safe to delete.`;
 $('coverage').textContent = `This scan read ${fmt(D.countedGb)} GB in ${Number(D.files).toLocaleString('en')} files in ${D.seconds} seconds. Windows reports ${fmt(D.usedGb)} GB in use.${D.isAdmin ? '' : ' It ran without administrator rights, so some protected folders were skipped.'}`;
 $('serverNote').textContent = S
-  ? 'File Explorer and Rescan work through DriveLens on a private local address (127.0.0.1). It only opens locations from this scan, and it stops about a minute after you close this page.'
-  : 'This copy was opened directly, so File Explorer and Rescan are off. Run DriveLens to turn them on.';
+  ? (S.desktop ? 'File Explorer, Delete and Rescan run inside the DriveLens app. It only acts on locations from this scan.'
+    : 'File Explorer, Delete and Rescan work through DriveLens on a private local address (127.0.0.1). It only acts on locations from this scan, and it stops about a minute after you close this page.')
+  : 'This copy was opened directly, so File Explorer, Delete and Rescan are off. Run DriveLens to turn them on.';
+if (D.logFile) $('logPath').textContent = D.logFile;
+if (S && S.desktop) { $('otherDrive').textContent = 'Click Drives at the top of the page to pick another drive.'; $('drives').addEventListener('click', () => { location.href = '/'; }); }
+if (D.shadowGb !== null && D.shadowGb !== undefined) $('shadowNote').textContent = `They use ${size(D.shadowGb)} on this drive right now.`;
 if (S) $('scanAgain').textContent = 'Click Rescan at the top of the page to see how much space you recovered.';
 
 const otherUsed = Math.max(0, D.usedGb - safe - review);
@@ -595,6 +664,7 @@ function drawTreemap() {
     const cls = ['tl'];
     if (n.v && V[n.v]) cls.push(V[n.v].cls);
     if (n === selected) cls.push('sel');
+    if (done.has(n.p) && done.get(n.p).gone) cls.push('gone');
     const g = svgEl('g', {class: cls.join(' '), transform: `translate(${t.x},${t.y})`, tabindex: 0, role: 'button',
       'aria-label': `${n.n}, ${size(n.s)}${n.v && V[n.v] ? `, ${V[n.v].label}` : ''}${canOpen(n) ? '. Press Enter to open' : ''}`});
     g.append(svgEl('rect', {x: 1.5, y: 1.5, width: Math.max(0, t.w - 4), height: Math.max(0, t.h - 4), rx: 6}));
@@ -649,11 +719,13 @@ function renderDetails() {
   }
   const p = pathOf(n);
   box.append(el('div', 'path', showPath(p)));
+  if (!n.merged && done.has(n.p)) box.append(el('p', 'done-note', `${done.get(n.p).label} Rescan to update the map.`));
   const acts = el('div', 'actions');
   const open = button(isFile(n) ? 'Show in File Explorer' : 'Open in File Explorer', 'folder', 'primary', () => explorer(p, isFile(n) ? 'select' : 'open'));
   open.disabled = !alive;
   acts.append(open, button('Copy path', 'copy', '', () => copyText(showPath(p), 'Path copied')));
   if (canOpen(n) && n !== view) acts.append(button('Look inside', 'zoom', '', () => openNode(n)));
+  if (deletable(n)) { const del = button(actLabel(n.d), 'trash', 'quiet-danger', () => askDelete([entryOf(n)])); del.disabled = !alive; acts.append(del); }
   box.append(acts);
   if (!alive) box.append(el('p', 'actions-note', S ? 'Run DriveLens again to open locations in File Explorer.' : 'Run DriveLens to open locations in File Explorer.'));
   const list = (n.kids || n.c || []).slice().sort((a, b) => b.s - a.s).slice(0, 6);
@@ -700,6 +772,11 @@ function openMenu(x, y, n) {
     if (!n.merged && n.n !== 'Other files' && n !== root) add('Show in parent folder', 'locate', () => explorer(p, 'select'), off);
   }
   add('Copy path', 'copy', () => copyText(showPath(p), 'Path copied'));
+  if (deletable(n)) {
+    m.append(el('hr'));
+    add(actLabel(n.d), 'trash', () => askDelete([entryOf(n)]), {disabled: !alive, title: 'Run DriveLens to delete', key: 'Del'});
+    m.lastChild.classList.add('danger');
+  }
   if (canOpen(n) || view.parent) m.append(el('hr'));
   if (canOpen(n) && n !== view) add('Look inside', 'zoom', () => openNode(n), {key: 'Enter'});
   if (view.parent) add('Go up', 'up', goUp, {key: 'Backspace'});
@@ -732,6 +809,7 @@ document.addEventListener('keydown', (e) => {
   const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
   const onOverview = !$('treemap').closest('[data-tab]').hidden;
   if (!typing && onOverview && (e.key === 'Backspace' || (e.altKey && e.key === 'ArrowUp'))) { e.preventDefault(); goUp(); }
+  if (!typing && onOverview && e.key === 'Delete' && $('delOverlay').hidden && $('overlay').hidden && selected && deletable(selected) && alive) { e.preventDefault(); askDelete([entryOf(selected)]); }
 });
 
 /* ---------- Pie ---------- */
@@ -785,6 +863,7 @@ document.querySelectorAll('.step').forEach((s) => {
   if (badge) badge.textContent = gb >= 0.05 ? `About ${size(gb)}` : '';
   const wrongDrive = s.dataset.system && !D.isSystem;
   const nothing = !s.dataset.always && gb < 0.05 && !(s.dataset.ids === 'wudownload' && !D.isAdmin);
+  if (s.dataset.ids === 'shadow' && gb < 0.05 && badge) badge.textContent = '';
   s.hidden = wrongDrive || nothing;
 });
 document.querySelectorAll('.copy').forEach((b) => b.addEventListener('click', () => copyText(b.parentElement.querySelector('pre').textContent, 'Command copied')));
@@ -811,6 +890,12 @@ function drawRows() {
         const open = button(loc.f ? 'Show' : 'Open', 'folder', 'sm', () => explorer(loc.p, loc.f ? 'select' : 'open'));
         open.disabled = !alive; open.title = alive ? 'Open in File Explorer' : 'Run DriveLens to use File Explorer';
         btns.append(open, button('Copy', 'copy', 'sm', () => copyText(loc.p, 'Path copied')));
+        if (done.has(loc.p)) btns.append(el('span', 'm', done.get(loc.p).label));
+        else if (S && loc.d) {
+          const del = button(CLEARS.has(loc.d) ? 'Clear' : loc.d === 'bin' ? 'Empty' : 'Delete', 'trash', 'sm quiet-danger', () => askDelete([Object.assign(entryOf(loc), {name: i.paths.length > 1 ? loc.p.split('\\').pop() : i.label})]));
+          del.disabled = !alive;
+          btns.append(del);
+        }
         row.append(el('code', '', loc.p), el('span', 'm n', size(loc.gb)), btns);
         td.append(row);
       });
@@ -826,6 +911,222 @@ function drawRows() {
   });
 }
 $('f').addEventListener('input', drawRows);
+
+/* ---------- Deleting ---------- */
+// The page only asks. DriveLens checks every path again against its own protection rules.
+const GiB = 1073741824;
+const CLEARS = new Set(['clean', 'cleanold']);
+const done = new Map();      // path -> {label, gone}, until the next scan
+const itemByPath = new Map();
+items.forEach((i) => i.paths.forEach((l) => itemByPath.set(l.p.toLowerCase(), i)));
+const deletable = (n) => !!(S && n && n.d && !n.merged && n.n !== 'Other files' && !done.has(n.p));
+const actLabel = (d) => (CLEARS.has(d) ? 'Clear…' : d === 'bin' ? 'Empty Recycle Bin…' : 'Delete…');
+function entryOf(n) {
+  const it = itemByPath.get(String(n.p).toLowerCase());
+  return {p: n.p, name: n.n, gb: n.s !== undefined ? n.s : n.gb, d: n.d, v: n.v || (it ? it.verdict : null), w: n.w || (it ? it.why : ''),
+    g: !!n.g, o: !!n.o, f: !!n.f, mode: it ? it.mode : 'recycle'};
+}
+function apiPost(name, body) {
+  return fetch(`/api/${name}?t=${encodeURIComponent(S.token)}`, {method: 'POST', cache: 'no-store',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-DriveLens': '1'}, body})
+    .then((r) => r.json().then((j) => { if (!r.ok || j.ok === false) throw new Error(j.error || 'Something went wrong.'); return j; }));
+}
+
+let dlgReturn = null;
+function closeDialog() {
+  $('delOverlay').hidden = true;
+  if (dlgReturn && document.contains(dlgReturn)) dlgReturn.focus({preventScroll: true});
+}
+$('delCancel').addEventListener('click', closeDialog);
+$('delOverlay').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closeDialog(); } });
+
+// One dialog for every kind of delete. bulk: a list of safe items with checkboxes.
+function askDelete(entries, bulk) {
+  if (!alive || !entries.length) return;
+  dlgReturn = document.activeElement;
+  const body = $('delBody'), go = $('delGo');
+  body.replaceChildren();
+  let ready = () => true;
+  let label = () => 'Delete';
+  let chosen = () => entries.map((e) => ({e, mode: CLEARS.has(e.d) ? 'clean' : e.d === 'bin' ? 'bin' : e.mode}));
+  const one = entries[0];
+  const lead = (t) => body.append(el('p', 'lead', t));
+  const warn = (t) => body.append(el('p', 'warn-note', t));
+
+  if (bulk) {
+    $('delTitle').textContent = 'Clear safe items';
+    lead('Caches are emptied and build folders are deleted for good. Everything here rebuilds itself when needed. Close browsers, editors and dev servers first, so fewer files are in use.');
+    const list = el('div', 'dlist');
+    const boxes = entries.map((e) => {
+      const row = el('label', 'ditem');
+      const cb = el('input'); cb.type = 'checkbox'; cb.checked = true;
+      row.append(cb, el('span', '', e.name), el('span', 'n', size(e.gb)), el('span', 'p', e.p));
+      list.append(row);
+      return cb;
+    });
+    const total = el('p', 'total');
+    const update = () => {
+      const gb = sum(entries.filter((e, i) => boxes[i].checked), (e) => e.gb);
+      const n = boxes.filter((b) => b.checked).length;
+      total.textContent = n ? `${n} selected · about ${size(gb)}` : 'Nothing selected';
+      go.disabled = !n;
+      go.textContent = n ? `Clear ${n} item${n === 1 ? '' : 's'}` : 'Clear';
+    };
+    boxes.forEach((b) => b.addEventListener('change', update));
+    body.append(list, total);
+    chosen = () => entries.filter((e, i) => boxes[i].checked).map((e) => ({e, mode: CLEARS.has(e.d) ? 'clean' : 'delete'}));
+    label = () => go.textContent;
+    update();
+  } else if (one.d === 'bin') {
+    $('delTitle').textContent = 'Empty the Recycle Bin?';
+    lead(`Permanently deletes everything in the Recycle Bin on ${D.drive}, about ${size(one.gb)}, including items you deleted earlier. It can't be undone.`);
+    label = () => 'Empty Recycle Bin';
+  } else if (CLEARS.has(one.d)) {
+    $('delTitle').textContent = `Clear ${one.name}?`;
+    lead(`Deletes the files inside for good, about ${size(one.gb)}, and keeps the folder. Files in use are skipped.${one.d === 'cleanold' ? ' Anything changed in the last day is kept.' : ''}`);
+    if (one.w) lead(one.w);
+    label = () => 'Clear';
+  } else {
+    $('delTitle').textContent = `Delete ${one.name}?`;
+    body.append(el('div', 'path', one.p));
+    if (one.w) lead(one.w);
+    if (one.g) warn('This is a Git project. Anything you have not pushed or backed up is lost.');
+    if (one.o) warn("It's in OneDrive, so it's also removed from OneDrive online and from your other devices.");
+    const room = Number(D.binRoomGb);
+    let noBin = '';
+    if (room === -2) noBin = "This drive's Recycle Bin deletes files immediately.";
+    else if (room >= 0 && one.gb > room) noBin = `It's ${size(one.gb)}, but the Recycle Bin only has room for ${size(room)}. Empty the bin first to use it.`;
+    else if (one.p.length > 259) noBin = 'The path is too long for the Recycle Bin.';
+    const choices = el('div', 'choices');
+    const opt = (value, title, note, disabled) => {
+      const row = el('label', 'choice');
+      const r = el('input'); r.type = 'radio'; r.name = 'delMode'; r.value = value; r.disabled = !!disabled;
+      row.append(r, el('b', '', title), el('small', '', note));
+      choices.append(row);
+      return r;
+    };
+    const rBin = opt('recycle', 'Move to the Recycle Bin', noBin || 'You can restore it. The space is only freed when you empty the Recycle Bin.', !!noBin);
+    const rDel = opt('delete', 'Delete permanently', `Frees about ${size(one.gb)} now. It can't be undone.`);
+    (one.mode === 'delete' || noBin ? rDel : rBin).checked = true;
+    body.append(choices);
+    let typed = null, check = null;
+    if (!one.v) {
+      // Unflagged folders: DriveLens doesn't know what they are, so make the person name it.
+      const c = el('label', 'confirm');
+      c.append(el('span', '', `DriveLens doesn't know what this is. Type its name, ${one.name}, to confirm.`));
+      typed = el('input'); typed.type = 'text'; typed.autocomplete = 'off'; typed.spellcheck = false;
+      c.append(typed);
+      body.append(c);
+    } else if (one.v === 'Review') {
+      const c = el('label', 'check');
+      check = el('input'); check.type = 'checkbox';
+      c.append(check, el('span', '', "I've checked what's in it and don't need it."));
+      body.append(c);
+    }
+    const mode = () => (rDel.checked ? 'delete' : 'recycle');
+    ready = () => (!typed || typed.value.trim().toLowerCase() === one.name.toLowerCase()) && (!check || check.checked);
+    label = () => (mode() === 'delete' ? 'Delete permanently' : 'Move to Recycle Bin');
+    chosen = () => [{e: one, mode: mode()}];
+    [rBin, rDel, typed, check].forEach((x) => x && x.addEventListener('input', () => { go.textContent = label(); go.disabled = !ready(); }));
+  }
+
+  if (!bulk) { go.textContent = label(); go.disabled = !ready(); }
+  go.onclick = () => {
+    if (go.disabled || !ready()) return;
+    const list = chosen();
+    if (!list.length) return;
+    $('delOverlay').hidden = true;
+    runJob(list, bulk ? 'Clearing safe items' : `${label()}…`);
+  };
+  $('delOverlay').hidden = false;
+  const first = body.querySelector('input:not(:disabled)[type="text"]') || $('delCancel');
+  first.focus({preventScroll: true});
+}
+
+function runJob(list, title) {
+  const ov = $('overlay');
+  $('ovTitle').textContent = title;
+  $('ovText').textContent = 'Starting…';
+  $('ovErrs').hidden = true;
+  $('ovActions').hidden = true;
+  $('ovStopBox').hidden = false;
+  $('ovStop').disabled = false;
+  ov.hidden = false;
+  const form = new URLSearchParams();
+  list.forEach(({e, mode}) => form.append('i', `${mode}|${mode === 'bin' ? D.drive : e.p}`));
+  apiPost('delete', form.toString()).then(() => {
+    const poll = setInterval(() => {
+      api('job').then((j) => {
+        if (j.running || !j.summary) {
+          $('ovText').textContent = `${Number(j.files).toLocaleString('en')} items · ${size(j.bytes / GiB)}${j.current ? ` · ${j.current}` : ''}`;
+          return;
+        }
+        clearInterval(poll);
+        showResult(list, j.summary);
+      }).catch(() => { clearInterval(poll); $('ovTitle').textContent = 'Lost connection'; $('ovText').textContent = 'DriveLens has closed. Run it again and rescan to see what changed.'; $('ovStopBox').hidden = true; $('ovActions').hidden = false; setAlive(false); });
+    }, 400);
+  }).catch((e) => { $('ovTitle').textContent = "Nothing was deleted"; $('ovText').textContent = e.message; $('ovStopBox').hidden = true; $('ovActions').hidden = false; });
+}
+$('ovStop').addEventListener('click', () => { $('ovStop').disabled = true; apiPost('cancel', '').catch(() => {}); });
+
+function showResult(list, r) {
+  $('ovStopBox').hidden = true;
+  const freed = Math.max(0, (r.freeAfter - r.freeBefore) / GiB);
+  const lines = [];
+  if (!r.ok) lines.push(r.error || 'Something went wrong.');
+  else {
+    if (freed >= 0.001) lines.push(`Freed ${size(freed)}. ${fmt(r.freeAfter / GiB)} GB is free now.`);
+    else lines.push(`${fmt(r.freeAfter / GiB)} GB is free now.`);
+    if (r.recycled) lines.push(`Moved ${r.recycled} item${r.recycled === 1 ? '' : 's'} to the Recycle Bin. Empty the Recycle Bin to free that space.`);
+    if (r.skipped) lines.push(`Kept ${Number(r.skipped).toLocaleString('en')} recently changed temp files.`);
+    if (r.failed) lines.push(`${Number(r.failed).toLocaleString('en')} item${r.failed === 1 ? ' was' : 's were'} in use or protected and left in place. Close the apps using them and try again.`);
+    if (r.cancelled) lines.push(`Stopped after ${r.done} of ${r.total}.`);
+    $('sFree').textContent = fmt(r.freeAfter / GiB);
+  }
+  $('ovTitle').textContent = r.ok ? (r.cancelled ? 'Stopped' : 'Done') : 'Nothing was deleted';
+  $('ovText').textContent = lines.join(' ');
+  const errs = $('ovErrs');
+  errs.replaceChildren(...(r.errors || []).map((t) => el('li', '', t)));
+  errs.hidden = !(r.errors || []).length;
+  const failedPaths = new Set((r.errors || []).filter((t) => !/left in place\.$/.test(t)).map((t) => t.slice(0, t.indexOf(': ')).toLowerCase()));
+  if (r.ok) list.slice(0, r.done).forEach(({e, mode}) => {
+    if (failedPaths.has(String(e.p).toLowerCase())) return;
+    const what = mode === 'recycle' ? {label: 'Moved to the Recycle Bin.', gone: true} : mode === 'delete' ? {label: 'Deleted.', gone: true}
+      : mode === 'bin' ? {label: 'Emptied.', gone: false} : {label: 'Cleared.', gone: false};
+    done.set(e.p, what);
+  });
+  const acts = $('ovActions');
+  acts.querySelectorAll('.extra').forEach((b) => b.remove());
+  if (alive) { const b = button('Rescan to update the map', 'refresh', 'primary extra', () => { $('overlay').hidden = true; rescan(); }); acts.prepend(b); }
+  acts.hidden = false;
+  if (!$('treemap').closest('[data-tab]').hidden) drawTreemap();
+  renderDetails(); drawRows(); drawCleanupButtons();
+}
+
+function drawCleanupButtons() {
+  const bulk = $('bulkBox'), bin = $('binBox');
+  bulk.replaceChildren(); bin.replaceChildren();
+  if (!S) { bulk.hidden = bin.hidden = true; return; }
+  const safeEntries = [];
+  items.filter((i) => i.verdict === 'Safe').forEach((i) => i.paths.forEach((l) => {
+    if (l.d && !done.has(l.p)) safeEntries.push(Object.assign(entryOf(l), {name: i.paths.length > 1 ? `${i.label} · ${l.p.split('\\').slice(-2).join('\\')}` : i.label}));
+  }));
+  const gb = sum(safeEntries, (e) => e.gb);
+  if (safeEntries.length && gb >= 0.01) {
+    const b = button(`Clear safe items (${size(gb)})…`, 'trash', 'primary', () => askDelete(safeEntries.sort((a, c) => c.gb - a.gb), true));
+    b.disabled = !alive;
+    bulk.append(b);
+  }
+  bulk.hidden = !bulk.children.length;
+  const binItem = items.find((i) => i.id === 'recycle');
+  const loc = binItem && binItem.paths.find((l) => l.d === 'bin');
+  if (loc && !done.has(loc.p)) {
+    const b = button(`Empty Recycle Bin (${size(binItem.gb)})…`, 'trash', 'quiet-danger', () => askDelete([Object.assign(entryOf(loc), {name: 'Recycle Bin', gb: binItem.gb})]));
+    b.disabled = !alive;
+    bin.append(b);
+  }
+  bin.hidden = !bin.children.length;
+}
 
 /* ---------- Rescan ---------- */
 function rescan() {
@@ -858,6 +1159,7 @@ function showTab(name) {
 document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { showTab(b.dataset.go); try { history.replaceState(null, '', `#${b.dataset.go}`); } catch (e) {} }));
 drawPie();
 drawRows();
+drawCleanupButtons();
 setAlive(!!S);
 const startTab = location.hash.slice(1);
 showTab(['overview', 'guide', 'help'].includes(startTab) ? startTab : 'overview');
