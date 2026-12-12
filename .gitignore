@@ -2,3 +2,9 @@
 DriveLens-Report.html
 SpaceMap.html
 *.log
+
+# Desktop app build output.
+desktop/target/
+
+# Left behind only if a self-test is interrupted.
+.drivelens-selftest-*/

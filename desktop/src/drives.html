@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriveLens</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --fg: #14181d; --muted: #5f6975; --faint: #8a939d; --line: #e2e5e9; --code: #f0f2f5;
+  --accent: #2a78d6; --accent-soft: rgba(42,120,214,.12); --good: #0ca30c; --warn: #eda100; --bad: #d03b3b;
+  --shadow: 0 10px 30px rgba(15,23,42,.14), 0 2px 6px rgba(15,23,42,.08);
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #101317; --panel: #171b20; --fg: #eef0f2; --muted: #a2abb5; --faint: #78828c; --line: #2a3037; --code: #232930;
+    --accent: #3987e5; --accent-soft: rgba(57,135,229,.18); --shadow: 0 12px 34px rgba(0,0,0,.5); color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14.5px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 40px max(16px, 4vw) 64px; }
+h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.015em; }
+.sub { margin: 4px 0 24px; color: var(--muted); max-width: 64ch; }
+.list { display: grid; gap: 12px; }
+.drive { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.drive .ico { grid-row: 1 / 3; width: 44px; height: 44px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: 16px; }
+.drive .name { font-weight: 600; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drive .meta { color: var(--muted); font-size: 13px; }
+.drive .bar { grid-column: 2; height: 8px; border-radius: 4px; background: var(--code); overflow: hidden; margin-top: 6px; }
+.drive .bar div { height: 100%; border-radius: 4px; background: var(--accent); }
+.drive .bar div.warn { background: var(--warn); } .drive .bar div.bad { background: var(--bad); }
+.drive .go { grid-column: 3; grid-row: 1 / 3; display: flex; gap: 8px; }
+.btn { font: inherit; font-size: 13.5px; display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; white-space: nowrap; }
+.btn:hover:not(:disabled) { border-color: var(--faint); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.07); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-top: 20px; padding: 12px 14px; border-radius: 10px; background: var(--code); color: var(--muted); font-size: 13.5px; }
+.overlay { position: fixed; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(3px); }
+.card { width: min(420px, calc(100vw - 32px)); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; box-shadow: var(--shadow); }
+.card h2 { margin: 0; font-size: 15px; }
+.progress { height: 6px; border-radius: 3px; background: var(--code); overflow: hidden; margin: 14px 0 10px; }
+.progress div { height: 100%; width: 35%; background: var(--accent); border-radius: 3px; animation: slide 1.2s ease-in-out infinite; }
+@keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) { .progress div { animation: none; width: 100%; opacity: .5; } }
+.m { color: var(--muted); font-size: 13px; margin: 0; }
+.empty { color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Which drive should DriveLens look at?</h1>
+  <p class="sub">Pick a drive to see what fills it and which parts are safe to delete. Scanning only reads the drive. Nothing is deleted unless you confirm it.</p>
+  <div class="list" id="list"><p class="empty">Looking for drives…</p></div>
+  <div class="note" id="adminNote" hidden>
+    <span>Without administrator rights, some system folders, such as Windows temp files, can't be measured or cleared.</span>
+    <button type="button" class="btn" id="elevate">Restart as administrator</button>
+  </div>
+</main>
+<div class="overlay" id="overlay" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+    <h2 id="ovTitle">Scanning</h2>
+    <div class="progress" id="ovBar"><div></div></div>
+    <p class="m" id="ovText" aria-live="polite">Starting…</p>
+    <p style="margin:14px 0 0;text-align:right" id="ovActions" hidden><button type="button" class="btn" id="ovClose">Close</button></p>
+  </div>
+</div>
+<script>
+const S = /*__SERVER__*/null;
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+const gb = (b) => { const g = b / 1073741824; return g >= 100 ? `${Math.round(g)} GB` : `${g.toFixed(1)} GB`; };
+const q = (name) => `/api/${name}?t=${encodeURIComponent(S.token)}`;
+const json = (r) => r.json().then((j) => { if (!r.ok || j.ok === false) throw new Error(j.error || 'Something went wrong.'); return j; });
+const post = (name, body) => fetch(q(name), {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-DriveLens': '1'}, body}).then(json);
+
+function fail(title, text) {
+  $('ovTitle').textContent = title; $('ovText').textContent = text; $('ovBar').hidden = true; $('ovActions').hidden = false;
+}
+function scan(letter) {
+  $('ovTitle').textContent = `Scanning ${letter}`; $('ovText').textContent = 'Starting…'; $('ovBar').hidden = false; $('ovActions').hidden = true;
+  $('overlay').hidden = false;
+  post('scan', new URLSearchParams({drive: letter}).toString()).then(() => {
+    const poll = setInterval(() => {
+      fetch(q('status')).then(json).then((s) => {
+        if (s.error) { clearInterval(poll); fail("The scan stopped", s.error); return; }
+        if (s.scanning) { $('ovText').textContent = `${Number(s.files).toLocaleString('en')} files · ${(s.bytes / 1073741824).toFixed(1)} GB read`; return; }
+        clearInterval(poll); $('ovText').textContent = 'Done. Opening the results…'; location.href = '/report';
+      }).catch((e) => { clearInterval(poll); fail("The scan stopped", e.message); });
+    }, 300);
+  }).catch((e) => fail("Couldn't start the scan", e.message));
+}
+$('ovClose').addEventListener('click', () => { $('overlay').hidden = true; });
+$('elevate').addEventListener('click', () => post('elevate', '').catch((e) => fail("Couldn't restart", e.message)));
+
+fetch(q('drives')).then(json).then((d) => {
+  $('adminNote').hidden = d.isAdmin;
+  const list = $('list');
+  list.replaceChildren();
+  if (!d.drives.length) { list.append(el('p', 'empty', 'No drives are ready.')); return; }
+  d.drives.forEach((v) => {
+    const used = v.total - v.free, pct = used / v.total * 100, freePct = 100 - pct;
+    const row = el('div', 'drive');
+    row.append(el('div', 'ico', v.letter[0]));
+    row.append(el('div', 'name', `${v.label || v.kind} (${v.letter})${v.system ? ' · Windows' : ''}`));
+    const go = el('div', 'go');
+    if (d.current === v.letter) {
+      const back = el('button', 'btn', 'View results'); back.type = 'button';
+      back.addEventListener('click', () => { location.href = '/report'; });
+      go.append(back);
+    }
+    const b = el('button', 'btn primary', d.current === v.letter ? 'Scan again' : 'Scan'); b.type = 'button';
+    b.setAttribute('aria-label', `Scan drive ${v.letter}`);
+    b.addEventListener('click', () => scan(v.letter));
+    go.append(b);
+    row.append(go);
+    row.append(el('div', 'meta', `${gb(v.free)} free of ${gb(v.total)} · ${v.kind}${v.fs ? ` · ${v.fs}` : ''}${freePct < 10 ? ' · almost full' : ''}`));
+    const bar = el('div', 'bar'); const fill = el('div', freePct < 10 ? 'bad' : freePct < 20 ? 'warn' : '');
+    fill.style.width = `${pct}%`; bar.append(fill); row.append(bar);
+    bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', `${Math.round(pct)}% used`);
+    list.append(row);
+  });
+  const first = list.querySelector('.btn.primary');
+  if (first) first.focus();
+}).catch((e) => { $('list').replaceChildren(el('p', 'empty', `Couldn't list the drives: ${e.message}`)); });
+</script>
+</body>
+</html>
