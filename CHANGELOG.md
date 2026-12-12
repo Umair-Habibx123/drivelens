@@ -2,7 +2,7 @@
 
 All notable changes to DriveLens are listed here. This project follows [Semantic Versioning](https://semver.org/).
 
-## [1.1.0] - Unreleased
+## [1.1.0] - 2026-12-12
 
 ### Added
 
@@ -36,5 +36,5 @@ First public release.
 - **Any drive:** run it from any drive, or scan another one with `-Drive`.
 - **Light and dark mode.**
 
-[1.1.0]: https://github.com/Umair-Habibx123/drivelens/compare/v1.0.0...HEAD
+[1.1.0]: https://github.com/Umair-Habibx123/drivelens/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Umair-Habibx123/drivelens/releases/tag/v1.0.0
